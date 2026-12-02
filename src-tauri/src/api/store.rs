@@ -45,7 +45,27 @@ pub(crate) async fn storefront(ctx: &Ctx) -> Res<Value> {
     }
 }
 
+const NAMES_URL: &str = "https://spectreclient.pages.dev/names.json";
+
+/// keeps only `{ "<uuid>": "<short name>" }` entries from the remote names file
+fn names_map(v: &Value) -> Value {
+    let ok = |(k, n): (&String, &Value)| {
+        let n = n.as_str()?.trim();
+        (k.len() == 36 && !n.is_empty() && n.chars().count() <= 64).then(|| (k.to_lowercase(), json!(n)))
+    };
+    Value::Object(v.as_object().map(|o| o.iter().filter_map(ok).take(500).collect()).unwrap_or_default())
+}
+
 pub fn register(reg: &mut Registry, _ctx: &Ctx) {
+    // names for items valorant-api.com doesn't have yet, from docs/names.json on the website
+    reg.add("store:names", |ctx, _| async move {
+        let req = ctx.riot.http().get(format!("{NAMES_URL}?t={}", crate::core::riot::now_ms() / 60000))
+            .header("User-Agent", "Spectre").timeout(std::time::Duration::from_secs(8));
+        let v = crate::core::riot::send(req).await.unwrap_or(Value::Null);
+        Ok(json!({ "items": names_map(&v["items"]), "bundles": names_map(&v["bundles"]) }))
+    });
+
+
     reg.add("store:wallet", |ctx, _| async move {
         let w = ctx.riot.pd("get", &format!("store/v1/wallet/{}", ctx.riot.puuid()), None).await?;
         let b = &w["Balances"];

@@ -175,3 +175,14 @@ Each entry in [`docs/announcements.json`](announcements.json) opens once as a po
 - `body` keeps line breaks (`
 `).
 - Each announcement shows once per PC: closing it hides it for good. If Spectre is closed while it is open, it shows again on the next start. Give an edited announcement a new `id` to show it to everyone again.
+
+## Store names
+
+Names for store items that valorant-api.com doesn't have yet (a bundle released before it updates) go in [`docs/names.json`](names.json). Push to publish; no release needed. The app reads it once per start, and valorant-api.com's own names always win, so entries can stay until it catches up. Keys are item or bundle ids from the storefront response:
+
+```json
+{
+  "items": { "<item id>": "Prime//3.0 Ghost" },
+  "bundles": { "<bundle id>": "Prime//3.0" }
+}
+```

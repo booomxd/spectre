@@ -26,3 +26,6 @@
 # In-app announcements: always revalidate so a pushed announcement reaches the app within its next check.
 /announcements.json
   Cache-Control: public, max-age=0, must-revalidate
+# store names for items valorant-api.com doesn't have yet
+/names.json
+  Cache-Control: public, max-age=0, must-revalidate

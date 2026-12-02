@@ -4,10 +4,13 @@ import { FiRefreshCw, FiMoon, FiPackage, FiPlay, FiHeart, FiX } from 'solid-icon
 import { Page, Card, Heading, Button, Badge, Skeleton, Empty, ErrorState, RequireRiot, Modal, SegmentedTabs, Stagger, Item, Swap, cx } from '../ui'
 import { useInvoke } from '../lib/ipc'
 import { useWishlist } from '../lib/wishlist'
-import { CUR, useCatalog, fmt, useCountdown } from './dashboard/catalog'
+import { CUR, TYPE, useCatalog, fmt, useCountdown } from './dashboard/catalog'
 import { Price, ItemArt } from './dashboard/bits'
 
-const pct = d => Math.round((d || 0) * 100)
+// shown until valorant-api.com (or the website's names file) knows the item
+const KIND = { [TYPE.skin]: 'Weapon skin', [TYPE.buddy]: 'Gun buddy', [TYPE.spray]: 'Spray', [TYPE.card]: 'Player card', [TYPE.title]: 'Player title' }
+
+const pct = d =>Math.round((d || 0) * 100)
 const tierHex = item => item?.tier?.highlightColor ? '#' + item.tier.highlightColor.slice(0, 6) : null
 
 // segmented live countdown: 5d 06h 59m 12s
@@ -124,7 +127,7 @@ function Bundle(props) {
               {props.b.discountPercent > 0 && <span class='inline-flex h-5 items-center px-2 rounded-full bg-good/90 text-[10px] font-bold text-black tabular-nums'>-{pct(props.b.discountPercent)}%</span>}
               {props.b.wholesaleOnly && <span class='inline-flex h-5 items-center px-2 rounded-full bg-white/15 text-[10px] font-semibold text-white'>Full bundle only</span>}
             </div>
-            <h2 class='display text-[52px] text-white drop-shadow-[0_4px_20px_rgb(0_0_0/0.5)]'>{meta()?.displayName || 'Bundle'}</h2>
+            <h2 class='display text-[52px] text-white drop-shadow-[0_4px_20px_rgb(0_0_0/0.5)]'>{meta()?.displayName || 'New bundle'}</h2>
           </div>
           <div class='flex flex-wrap items-center justify-between gap-4'>
             <BigCountdown seconds={props.b.secondsLeft} label='Leaves in' onArt />
@@ -142,11 +145,13 @@ function Bundle(props) {
           return (
             <Item index={i()}>
               <Card hover={clickable()} onClick={() => clickable() && props.onOpen(item())} class='group overflow-hidden rounded-2xl flex items-center gap-3 pr-4'>
-                <ItemArt item={item()} class='w-24 h-16 shrink-0' />
+                <Show when={item()?.icon} fallback={<div class='w-24 h-16 shrink-0 flex items-center justify-center text-muted'><FiPackage size={18} /></div>}>
+                  <ItemArt item={item()} class='w-24 h-16 shrink-0' />
+                </Show>
                 <div class='min-w-0 flex-1'>
-                  <div class='truncate text-[12.5px] font-semibold text-text'>{item()?.name || '...'}{it.amount > 1 ? ` x${it.amount}` : ''}</div>
+                  <div class='truncate text-[12.5px] font-semibold text-text'>{item()?.name || (props.cat ? KIND[it.typeId] || 'New item' : '...')}{it.amount > 1 ? ` x${it.amount}` : ''}</div>
                   <div class='mt-0.5 flex items-center justify-between gap-2 text-[11px]'>
-                    <span class='text-muted capitalize'>{item()?.kind}</span>
+                    <span class='text-muted capitalize'>{item()?.kind || (item()?.name && Object.keys(TYPE).find(k => TYPE[k] === it.typeId)) || ''}</span>
                     {it.price === 0 ? <span class='text-good font-bold'>Included</span> : <Price amount={it.price} cat={props.cat} size={11} />}
                   </div>
                 </div>

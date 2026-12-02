@@ -177,6 +177,7 @@ const H = {
   'share:save': ok('C:/Users/demo/Pictures/Spectre/card.png'),
   'store:wallet': ok({ vp: 2350, rad: 45, kc: 8450 }),
   'store:storefront': () => storefront(),
+  'store:names': ok({ items: {}, bundles: {} }),
   'store:rank': ok({ tier: F.ME.tier, rr: F.ME.rr, lastChange: 21, peak: F.ME.peak, seasonId: F.ACTS[0] }),
   'store:identity': () => ({ cardId: db.loadout.Identity.PlayerCardID, titleId: db.loadout.Identity.PlayerTitleID, level: F.ME.level, hideLevel: false }),
 

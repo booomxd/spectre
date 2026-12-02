@@ -1,5 +1,6 @@
 import { createMemo, createSignal } from 'solid-js'
 import { getContent } from '../../lib/content'
+import { invoke } from '../../lib/ipc'
 import { useNow } from '../../ui'
 import { skinImage } from '../tools/gear'
 
@@ -18,8 +19,9 @@ let promise
 function load() {
   if (!promise) {
     const get = p => getContent(p).catch(() => [])
-    promise = Promise.all(['weapons/skins', 'buddies/levels', 'sprays', 'playercards', 'playertitles', 'contenttiers', 'bundles', 'currencies', 'agents?isPlayableCharacter=true'].map(get)).then(
-      ([skins, buddies, sprays, cards, titles, tiers, bundles, currencies, agents]) => {
+    const extra = invoke('store:names').catch(() => null)
+    promise = Promise.all([...['weapons/skins', 'buddies/levels', 'sprays', 'playercards', 'playertitles', 'contenttiers', 'bundles', 'currencies', 'agents?isPlayableCharacter=true'].map(get), extra]).then(
+      ([skins, buddies, sprays, cards, titles, tiers, bundles, currencies, agents, names]) => {
         const items = new Map()
         const tierMap = Object.fromEntries(tiers.map(t => [t.uuid, t]))
         for (const s of skins) {
@@ -36,7 +38,11 @@ function load() {
         for (const t of titles) items.set(t.uuid, { name: t.titleText || t.displayName, kind: 'title' })
         for (const c of currencies) items.set(c.uuid, { name: c.displayName, icon: c.displayIcon, kind: 'currency' })
         for (const a of agents) items.set(a.uuid, { name: a.displayName, icon: a.displayIcon, kind: 'agent', agent: a })
-        return { items, bundles: Object.fromEntries(bundles.map(b => [b.uuid, b])), tiers: tierMap, agents }
+        const bundleMap = Object.fromEntries(bundles.map(b => [b.uuid, b]))
+        // valorant-api.com wins; the website's names file only fills what it doesn't have yet
+        for (const [id, name] of Object.entries(names?.items || {})) if (!items.has(id)) items.set(id, { name })
+        for (const [id, name] of Object.entries(names?.bundles || {})) if (!bundleMap[id]) bundleMap[id] = { displayName: name }
+        return { items, bundles: bundleMap, tiers: tierMap, agents }
       })
   }
   return promise
