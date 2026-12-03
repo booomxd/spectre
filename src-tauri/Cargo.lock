@@ -3795,7 +3795,7 @@ dependencies = [
 
 [[package]]
 name = "spectre"
-version = "4.2.0"
+version = "4.2.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3820,6 +3820,8 @@ dependencies = [
  "tokio-rustls",
  "tokio-tungstenite",
  "uuid",
+ "webview2-com",
+ "windows-core",
  "windows-registry",
 ]
 

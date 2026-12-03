@@ -32,6 +32,21 @@ fn main_window(ctx: &Ctx) -> core::error::Res<tauri::WebviewWindow> {
 }
 
 /// brings the main window back from the tray or the taskbar
+/// asks WebView2 to free memory while the window is minimized or hidden, back to normal when it returns
+#[cfg(windows)]
+fn low_memory(app: &tauri::AppHandle, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL};
+    use windows_core::Interface;
+    let Some(w) = app.get_webview_window("main") else { return };
+    let _ = w.with_webview(move |v| unsafe {
+        let level = if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+        // older WebView2 runtimes lack ICoreWebView2_19: then nothing happens
+        if let Ok(core) = v.controller().CoreWebView2().and_then(|c| c.cast::<ICoreWebView2_19>()) { let _ = core.SetMemoryUsageTargetLevel(level); }
+    });
+}
+#[cfg(not(windows))]
+fn low_memory(_: &tauri::AppHandle, _: bool) {}
+
 fn show_main(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -165,8 +180,10 @@ pub fn run() {
                 WindowEvent::CloseRequested { api, .. } => {
                     let to_tray = w.app_handle().try_state::<Arc<Backend>>()
                         .map(|b| truthy(&api::settings::load(&b.ctx)["closeToTray"])).unwrap_or(false);
-                    if to_tray { api.prevent_close(); let _ = w.hide(); }
+                    if to_tray { api.prevent_close(); let _ = w.hide(); low_memory(w.app_handle(), true); }
                 }
+                WindowEvent::Resized(_) => if w.is_minimized().unwrap_or(false) { low_memory(w.app_handle(), true) },
+                WindowEvent::Focused(true) => low_memory(w.app_handle(), false),
                 WindowEvent::Destroyed => w.app_handle().exit(0),
                 _ => {}
             }

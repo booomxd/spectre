@@ -1,5 +1,13 @@
 # 📜 Changelog
 
+## 4.2.1
+
+### ⚡ Performance
+- Spectre now frees up memory while it's minimized or hidden in the tray, and goes back to normal when you open it again
+
+### 🛠️ Fixes
+- **New bundles in the Store:** when a bundle comes out before Spectre's skin data has it, items now show their type (weapon skin, gun buddy, spray…) and price instead of "...". Names can be added remotely, so they appear without waiting for an app update, and pictures fill in automatically once the skin data catches up
+
 ## 4.2.0
 
 ### ✨ New
