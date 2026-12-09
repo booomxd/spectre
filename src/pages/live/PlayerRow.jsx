@@ -69,9 +69,9 @@ export default function PlayerRow(props) {
       {color() && <span class='absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full' style={st({ background: color() })} title={props.p.party === 0 ? 'Your party' : 'Premade party'} />}
       {color() && <span class='absolute inset-0 pointer-events-none' style={st({ background: `linear-gradient(90deg, ${color()}14, transparent 38%)` })} />}
 
-      <div class='relative flex items-center gap-4 pl-4 pr-3.5 py-3.5'>
+      <div class='relative flex items-center gap-3.5 pl-4 pr-3.5 py-2.5'>
         <div class='relative shrink-0'>
-          <AgentIcon agent={props.p.agent} size={54} locked={props.p.locked} class='!rounded-2xl' />
+          <AgentIcon agent={props.p.agent} size={46} locked={props.p.locked} class='!rounded-2xl' />
           {props.p.level != null && <span class='absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-4 px-1.5 rounded-full bg-panel border border-line text-[9px] font-bold text-muted tabular-nums leading-[14px]'>{props.p.level}</span>}
         </div>
 

@@ -50,14 +50,14 @@ function Banner(props) {
     const live = () => (props.m.state === 'ingame')
     const ffa = () => (live() && props.m.queueId === 'deathmatch')
     const allies = () => (avgRank(props.m.players.filter(p => !p.enemy))), enemies = () => (avgRank(props.m.players.filter(p => p.enemy)))
-    return (<FadeIn class='glass relative overflow-hidden mb-8 rounded-[28px] h-[208px]'>
+    return (<FadeIn class='glass relative overflow-hidden mb-5 rounded-[28px] h-[136px]'>
       {props.m.map?.splash && <img decoding='async' src={props.m.map.splash} alt='' class='absolute inset-y-0 right-0 w-[78%] h-full object-cover opacity-80' style={st(SPLASH_MASK)} draggable={false} />}
       <div class='absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent' />
       <div class='absolute inset-0 pointer-events-none' style={st(GRID)} />
       <span class='halo -left-20 -bottom-32 w-[420px] h-[320px] opacity-80' />
-      <div class='relative h-full flex items-end justify-between gap-6 p-7'>
+      <div class='relative h-full flex items-end justify-between gap-6 px-6 py-5'>
         <div class='min-w-0'>
-          <div class='flex items-center gap-2 mb-3'>
+          <div class='flex items-center gap-2 mb-2'>
             <span class={cx('inline-flex items-center gap-2 h-6 px-2.5 rounded-full text-[10.5px] font-bold tracking-[0.12em] uppercase border',
               live() ? 'bg-good/12 text-good border-good/30' : 'bg-warn/12 text-warn border-warn/30')}>
               <span class={cx('w-1.5 h-1.5 rounded-full anim-pulse', live() ? 'bg-good shadow-[0_0_8px_rgb(var(--good))]' : 'bg-warn')} />{live() ? 'Live' : 'Agent select'}
@@ -65,7 +65,7 @@ function Banner(props) {
             <Badge><ModeIcon queue={props.m.queueId} size={11} />{queueName(props.m.queueId)}</Badge>
             {props.m.server && <Badge class='capitalize'>{props.m.server}</Badge>}
           </div>
-          <h2 class='display text-[64px] leading-[0.9] text-text drop-shadow-[0_4px_24px_rgb(0_0_0/0.35)]'>{props.m.map?.name || 'Unknown map'}</h2>
+          <h2 class='display text-[46px] leading-[0.9] text-text drop-shadow-[0_4px_24px_rgb(0_0_0/0.35)]'>{props.m.map?.name || 'Unknown map'}</h2>
         </div>
         <div class='flex items-center gap-5 shrink-0'>
           {!ffa() && (live()
@@ -89,14 +89,14 @@ function Team(props) {
     const dot = () => ({ bad: 'bg-bad shadow-[0_0_10px_rgb(var(--bad))]', good: 'bg-good shadow-[0_0_10px_rgb(var(--good))]' }[props.tone] || 'bg-accent shadow-[0_0_10px_rgb(var(--accent))]')
     const line = () => ({ bad: 'from-bad/50', good: 'from-good/45' }[props.tone] || 'from-accent/50')
     return (<section class='min-w-0'>
-      <header class='flex items-center gap-3 px-1 mb-3'>
+      <header class='flex items-center gap-3 px-1 mb-2'>
         <span class={cx('w-2 h-2 rounded-full', dot())} />
         <h2 class='font-display text-[19px] font-bold tracking-tight text-text'>{props.title}</h2>
         <span class='text-[12px] font-semibold text-muted tabular-nums'>{props.players.length}</span>
         {avg() > 0 && <span class='ml-auto flex items-center gap-1.5 text-[11.5px] text-muted'>Avg <RankIcon tier={avg()} size={18} /><span class='text-text font-semibold'>{title(tiersA()?.[avg()]?.tierName)}</span></span>}
       </header>
-      <div class={cx('h-px mb-4 bg-gradient-to-r to-transparent', line())} />
-      <Stagger class='grid gap-2.5' step={0.04}>
+      <div class={cx('h-px mb-3 bg-gradient-to-r to-transparent', line())} />
+      <Stagger class='grid gap-2' step={0.04}>
         <For each={props.players}>{(p, i) => <PlayerRow p={p} i={i()} memo={p.puuid && props.memos[p.puuid]} onScout={props.onScout} onSkins={props.onSkins} />}</For>
       </Stagger>
     </section>)
@@ -184,13 +184,13 @@ function LiveBody(props) {
   </>)
 
   return (
-    <Page title='Live Match' subtitle={tab() === 'lobby' ? 'Your party, queue and lobby settings' : inMatch() ? 'Both rosters, refreshed every few seconds' : 'Agent select and in-game rosters, plus your party and lobby'} actions={actions}>
+    <Page dense title='Live Match' subtitle={tab() === 'lobby' ? 'Your party, queue and lobby settings' : inMatch() ? 'Both rosters, refreshed every few seconds' : 'Agent select and in-game rosters, plus your party and lobby'} actions={actions}>
       <Switch>
         <Match when={view() === 'lobby'}><Lobby active={props.active} matchState={d()?.state} /></Match>
         <Match when={view() === 'loading'}>
           <div class='grid gap-3'>
-            <Skeleton class='h-[208px] rounded-[28px] mb-5' />
-            <div class='grid gap-7 xl:grid-cols-2'><For each={[0, 1]}>{() => <div class='grid gap-2.5'>{Array.from({ length: 5 }, () => <Skeleton class='h-[84px] rounded-[22px]' />)}</div>}</For></div>
+            <Skeleton class='h-[136px] rounded-[28px] mb-2' />
+            <div class='grid gap-7 xl:grid-cols-2'><For each={[0, 1]}>{() => <div class='grid gap-2.5'>{Array.from({ length: 5 }, () => <Skeleton class='h-[70px] rounded-[22px]' />)}</div>}</For></div>
           </div>
         </Match>
         <Match when={view() === 'error'}><ErrorState error={live.error} onRetry={live.reload} /></Match>
@@ -202,13 +202,13 @@ function LiveBody(props) {
             <Switch>
               <Match when={view() === 'pregame'}><div class='max-w-4xl'><Team title='Your team' tone='good' players={mine()} {...rows} /></div></Match>
               <Match when={view() === 'ffa'}>
-                <div class='grid gap-x-8 gap-y-10 xl:grid-cols-2'>
+                <div class='grid gap-x-6 gap-y-6 xl:grid-cols-2'>
                   <Team title='Players' tone='accent' players={d().players.slice(0, half())} {...rows} />
                   <Team title='Players' tone='accent' players={d().players.slice(half())} {...rows} />
                 </div>
               </Match>
               <Match when={true}>
-                <div class='grid gap-x-8 gap-y-10 xl:grid-cols-2'>
+                <div class='grid gap-x-6 gap-y-6 xl:grid-cols-2'>
                   <Team title='Your team' tone='good' players={mine()} {...rows} />
                   <Team title='Opponents' tone='bad' players={theirs()} {...rows} />
                 </div>

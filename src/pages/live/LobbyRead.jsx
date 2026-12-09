@@ -31,9 +31,9 @@ const who = p => (p.hidden || !p.gameName ? p.agent?.name || 'Player' : p.gameNa
 
 function Cell(props) {
   return (
-    <div class='min-w-0 px-5 py-4'>
+    <div class='min-w-0 px-5 py-3'>
       <div class='flex items-center gap-2 eyebrow'><props.icon size={12} class={cx(props.tone === 'warn' ? 'text-warn' : 'text-accent')} />{props.label}</div>
-      <div class='mt-2 text-[13px] leading-snug text-text'>{props.children}</div>
+      <div class='mt-1.5 text-[13px] leading-snug text-text'>{props.children}</div>
     </div>
   )
 }
@@ -68,7 +68,7 @@ export default function LobbyRead(props) {
     const flags = createMemo(() => [...lowLevel(mine()), ...lowLevel(theirs())])
     const toneOf = p => (lowLevel(mine()).includes(p) ? 'good' : 'bad')
     
-    return (<Show when={!(!ranked(props.players).length && !sm().length && !st().length)} fallback={null}><FadeIn class='glass rounded-[22px] mb-8 grid sm:grid-cols-2 xl:grid-cols-4 divide-line max-xl:divide-y xl:divide-x overflow-hidden'>
+    return (<Show when={!(!ranked(props.players).length && !sm().length && !st().length)} fallback={null}><FadeIn class='glass rounded-[22px] mb-6 grid sm:grid-cols-2 xl:grid-cols-4 divide-line max-xl:divide-y xl:divide-x overflow-hidden'>
       <Cell icon={FiBarChart2} label='Lobby read'>
         {verdict()
           ? <span class={cx('font-semibold', Math.abs(gap()) >= 0.75 && (gap() > 0 ? 'text-good' : 'text-bad'))}>{verdict()}</span>

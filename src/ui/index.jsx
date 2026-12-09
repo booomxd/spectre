@@ -45,11 +45,11 @@ export function Page(props) {
   return (
     <div class={cx('h-full flex flex-col', props.class)}>
       <Show when={props.title || actions()}>
-        <header class='flex items-end justify-between gap-6 px-8 pt-7 pb-6'>
+        <header class={cx('flex items-end justify-between gap-6 px-8', props.dense ? 'pt-5 pb-4' : 'pt-7 pb-6')}>
           <div class='min-w-0'>
-            <Show when={kicker() && props.title}><div class='eyebrow mb-2.5 flex items-center gap-2'><span class='w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_10px_rgb(var(--accent))]' />{kicker()}</div></Show>
-            <Show when={props.title}><h1 class='display text-[38px] text-text'>{props.title}</h1></Show>
-            <Show when={props.subtitle}><p class='mt-2.5 text-[13.5px] text-muted max-w-2xl'>{props.subtitle}</p></Show>
+            <Show when={kicker() && props.title && !props.dense}><div class='eyebrow mb-2.5 flex items-center gap-2'><span class='w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_10px_rgb(var(--accent))]' />{kicker()}</div></Show>
+            <Show when={props.title}><h1 class={cx('display text-text', props.dense ? 'text-[30px]' : 'text-[38px]')}>{props.title}</h1></Show>
+            <Show when={props.subtitle && !props.dense}><p class='mt-2.5 text-[13.5px] text-muted max-w-2xl'>{props.subtitle}</p></Show>
           </div>
           <Show when={actions()}><div class='flex items-center gap-2 shrink-0'>{actions()}</div></Show>
         </header>
