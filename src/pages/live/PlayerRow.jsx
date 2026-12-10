@@ -85,9 +85,10 @@ export default function PlayerRow(props) {
             {props.p.hidden && <span class='text-muted shrink-0' title='Name hidden by streamer mode'><FiEyeOff size={12} /></span>}
             {props.p.self && <Badge tone='accent'>You</Badge>}
             {color() && partyLabel(props.p.partySize) && (
-              <span class='inline-flex items-center gap-1 h-5 px-2 rounded-full text-[10.5px] font-semibold shrink-0 border'
-                style={st({ color: color(), borderColor: color() + '55', background: color() + '14' })} title={props.p.party === 0 ? 'Queued with you' : 'Queued together'}>
-                <FiUsers size={10} />{partyLabel(props.p.partySize)}
+              <span class={cx('inline-flex items-center gap-1 h-5 px-2 rounded-full text-[10.5px] font-semibold shrink-0 border', props.p.partyLikely && 'border-dashed opacity-80')}
+                style={st({ color: color(), borderColor: color() + '55', background: color() + '14' })}
+                title={props.p.partyLikely ? 'Likely queued together: they were in a party in one of your recent matches' : props.p.party === 0 ? 'Queued with you' : 'Queued together'}>
+                <FiUsers size={10} />{props.p.partyLikely ? `Likely ${partyLabel(props.p.partySize).toLowerCase()}` : partyLabel(props.p.partySize)}
               </span>
             )}
             {props.p.spectre && !props.p.hidden && <span title='Uses Spectre'><Badge tone='accent'>Spectre</Badge></span>}

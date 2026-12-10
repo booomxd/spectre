@@ -241,6 +241,43 @@ async fn party_of(ctx: &Ctx) -> HashMap<String, String> {
     out
 }
 
+// likely premades from your own recent matches: players who shared a party there and are on the same team now.
+// filled in the background once per match, so a live poll never waits on it.
+// shortcut: in-memory only (your last 10 matches), persist to disk if it should survive restarts
+static LIKELY: Lazy<Mutex<(Option<String>, Arc<HashMap<String, String>>)>> = Lazy::new(|| Mutex::new((None, Arc::new(HashMap::new()))));
+
+fn likely_parties(ctx: &Ctx, match_id: &str, skip: HashSet<String>, roster: HashMap<String, String>) -> Arc<HashMap<String, String>> {
+    let mut c = LIKELY.lock().unwrap();
+    if c.0.as_deref() == Some(match_id) { return Arc::clone(&c.1); }
+    *c = (Some(match_id.to_string()), Arc::new(HashMap::new()));
+    let (ctx, id) = (ctx.clone(), match_id.to_string());
+    tauri::async_runtime::spawn(async move {
+        let me = ctx.riot.puuid();
+        let Ok(h) = ctx.riot.pd("get", &format!("match-history/v1/history/{me}?startIndex=0&endIndex=10"), None).await else { return };
+        let mut out: HashMap<String, String> = HashMap::new();
+        for e in js::arr(&h["History"]) {
+            let past = js::s(&e["MatchID"]);
+            if past.is_empty() || past == id { continue; }
+            let Ok(m) = crate::api::history::get_match(&ctx, &past).await else { continue };
+            // party id -> current team -> players
+            let mut groups: HashMap<(String, String), Vec<String>> = HashMap::new();
+            for p in js::arr(&m["players"]) {
+                let s = js::s(&p["puuid"]);
+                let Some(team) = roster.get(&s) else { continue };
+                if skip.contains(&s) || out.contains_key(&s) || !truthy(&p["party"]) { continue; }
+                groups.entry((js::s(&p["party"]), team.clone())).or_default().push(s);
+            }
+            for ((pid, _), members) in groups {
+                if members.len() < 2 { continue; }
+                for s in members { out.insert(s, format!("h:{past}:{pid}")); }
+            }
+        }
+        let mut c = LIKELY.lock().unwrap();
+        if c.0.as_deref() == Some(id.as_str()) { c.1 = Arc::new(out); }
+    });
+    Arc::clone(&c.1)
+}
+
 static POD_RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"-gp-(.+)-\d+$").unwrap());
 fn server_name(pod: &Value) -> Value {
     let pod = if truthy(pod) { js::s(pod) } else { String::new() };
@@ -303,9 +340,17 @@ async fn resolve(ctx: &Ctx, kind: &str, id: &str) -> Res<Value> {
         .map(|s| async move { let v = mmr(ctx, &s).await; (s, v) })
         .buffer_unordered(4).collect().await;
 
-    // premade groups in this match
+    // premade groups in this match: presence first (exact), then your own recent matches (likely)
     let mates = raw.iter().filter(|p| party_set.contains(&sub(p))).count();
     let my_pid = parties.get(&me).cloned();
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    for p in &raw { if let Some(pid) = parties.get(&sub(p)) { *seen.entry(pid.clone()).or_default() += 1; } }
+    let exact: HashSet<String> = raw.iter().map(sub).filter(|s| *s == me || party_set.contains(s) || parties.get(s).is_some_and(|pid| seen[pid] > 1)).collect();
+    let roster: HashMap<String, String> = raw.iter().map(|p| (sub(p), js::s(&p["TeamID"]))).collect();
+    let hist = likely_parties(ctx, id, exact.clone(), roster);
+    let mut parties = parties;
+    for (s, pid) in hist.iter() { if !exact.contains(s) { parties.insert(s.clone(), pid.clone()); } }
+    let likely = |s: &String| !exact.contains(s) && hist.contains_key(s);
     let mut size: HashMap<String, usize> = HashMap::new();
     for p in &raw { if let Some(pid) = parties.get(&sub(p)) { *size.entry(pid.clone()).or_default() += 1; } }
     let mut index: HashMap<String, usize> = HashMap::new();
@@ -371,6 +416,7 @@ async fn resolve(ctx: &Ctx, kind: &str, id: &str) -> Res<Value> {
             ("spectre", if !truthy(&idn["Incognito"]) && spectres.contains(&s) { Some(json!(true)) } else { None }),
             ("party", Some(group(&s).0)),
             ("partySize", Some(group(&s).1)),
+            ("partyLikely", if likely(&s) && !group(&s).0.is_null() { Some(json!(true)) } else { None }),
         ])
     }).collect();
     drop(refs);

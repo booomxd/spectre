@@ -144,7 +144,7 @@ const LIVE_ROSTER = [
   [ME, AGENT.jett, 'Blue', 0], [by('kairo'), AGENT.sova, 'Blue', 0], [by('Lumen'), AGENT.omen, 'Blue', null],
   [by('Vexa'), AGENT.killjoy, 'Blue', 1], [by('Tidecaller'), AGENT.breach, 'Blue', 1],
   [INCOGNITO, AGENT.reyna, 'Red', 2], [by('nightjar'), AGENT.raze, 'Red', 2], [by('Sorrel'), AGENT.viper, 'Red', 2],
-  [by('b0nfire'), AGENT.fade, 'Red', null], [by('Marrow'), AGENT.cypher, 'Red', null],
+  [by('b0nfire'), AGENT.fade, 'Red', 3], [by('Marrow'), AGENT.cypher, 'Red', 3],
 ]
 export const LIVE_MATCH_ID = 'b7e1c0de-5a3f-4c2e-9d10-4e2f6a7b8c90'
 export const LIVE = LIVE_ROSTER.map(([p, agent, team, party], i) => ({ p, agent, team, party, ref: tok(i), loadout: loadoutFor(i, p.incognito) }))
@@ -162,7 +162,7 @@ export function liveState() {
       rank: p.tier, rr: rng('rr' + ref)() * 99 | 0, peak: Math.min(27, p.tier + 1),
       known: KNOWN.has(p.puuid), ranked: true, canScout: true,
       guns: loadout.weapons.filter(w => w.weapon === 'Vandal' || w.weapon === 'Phantom'),
-      party: party,
+      party: party, partyLikely: [3].includes(party),
       partySize: party == null ? null : LIVE_ROSTER.filter(r => r[3] === party).length,
     }
     if (isMe) o.rr = ME.rr

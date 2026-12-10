@@ -1,5 +1,13 @@
 # 📜 Changelog
 
+## 4.2.2
+
+### ✨ New
+- **Likely parties:** players who were in the same party in one of your recent matches are tagged as "Likely duo/trio" in Live Match, so you can spot premade groups even when presence data is unavailable
+
+### ⚡ Performance
+- **Denser Live Match:** tighter spacing so the full lobby fits without scrolling at default window size
+
 ## 4.2.1
 
 ### ⚡ Performance

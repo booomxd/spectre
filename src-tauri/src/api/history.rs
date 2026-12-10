@@ -88,7 +88,7 @@ type MatchFut = Shared<BoxFuture<'static, Res<Value>>>;
 // matchId -> Promise<slim>, plus insertion order for eviction
 static MATCHES: Lazy<Mutex<(HashMap<String, MatchFut>, Vec<String>)>> = Lazy::new(|| Mutex::new((HashMap::new(), Vec::new())));
 
-fn get_match(ctx: &Ctx, match_id: &str) -> MatchFut {
+pub(crate) fn get_match(ctx: &Ctx, match_id: &str) -> MatchFut {
     let mut c = MATCHES.lock().unwrap();
     if let Some(f) = c.0.get(match_id) { return f.clone(); }
     let (ctx2, id) = (ctx.clone(), match_id.to_string());
